@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang='pt-BR'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width,initial-scale=1' />
+  <title>Questionário: Pensamento Computacional no Currículo</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7dd3fc;--muted:#94a3b8;--glass:rgba(255,255,255,0.04);}    
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:#e6eef6;background:linear-gradient(180deg,#071023 0%, #081426 60%);} 
+    .wrap{max-width:980px;margin:28px auto;padding:20px;}    
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#052025;font-weight:700;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    h1{margin:0;font-size:20px}
+    p.lead{color:var(--muted);margin:6px 0 18px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.6);}
+    .questions{margin-top:12px}
+    .q{background:var(--glass);padding:12px;border-radius:10px;margin-bottom:10px}
+    .q h3{margin:0 0 8px;font-size:15px}
+    .options label{display:block;padding:6px 8px;border-radius:8px;cursor:pointer}
+    input[type=radio]{margin-right:8px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+    button{background:linear-gradient(90deg,var(--accent),#60a5fa);border:none;color:#012028;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent)}
+    .result{margin-top:16px;padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(125,211,252,0.06),rgba(255,255,255,0.02));}
+    .score{font-size:28px;margin:0}
+    .feedback{color:var(--muted);margin-top:8px;white-space:pre-line}
+    footer{color:var(--muted);margin-top:18px;font-size:13px}
+    @media (max-width:640px){.wrap{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class='wrap'>
+    <header>
+      <div class='logo'>PC</div>
+      <div>
+        <h1>Questionário — Pensamento Computacional no Currículo (15 questões)</h1>
+        <p class='lead'>Um exercício prático para avaliar conhecimentos e decisões pedagógicas. Escolha a alternativa que você considera mais correta. No final, receberá uma avaliação com conselho breve e sugerido plano de ação.</p>
+      </div>
+    </header>
+
+    <div class='card'>
+      <div id='quiz' class='questions'></div>
+
+      <div class='controls'>
+        <button id='submitBtn'>Corrigir e ver resultado</button>
+        <button class='secondary' id='resetBtn'>Limpar respostas</button>
+        <div style='margin-left:auto;color:var(--muted);font-size:13px'>15 questões — escolha 1 alternativa por questão</div>
+      </div>
+
+      <div id='result' class='result' style='display:none'>
+        <p class='score' id='score'></p>
+        <p class='feedback' id='feedback'></p>
+      </div>
+    </div>
+
+    <footer>
+      <div>Desenvolvido com um tom sábio e prático — conselho breve ao final. Se quiser que eu adapte perguntas ao seu público (ensino médio, licenciatura, formação continuada), peça que eu personalize.</div>
+    </footer>
+  </div>
+
+  <script>
+    // Banco de perguntas: 15 questões sobre pensamento computacional aplicado ao currículo escolar
+    const questions = [
+      {q: '1. Qual das opções melhor descreve "decomposição" no pensamento computacional?', opts:[
+        'Quebrar um problema em partes menores e manejáveis.',
+        'Encontrar bugs em um programa e consertá-los.',
+        'Descrever um problema em linguagem natural sem passos.',
+        'Combinar várias soluções em uma só complexa.'], a:0},
+
+      {q: '2. Em um currículo, por que é importante ensinar algoritmos?', opts:[
+        'Só para formar programadores profissionais.',
+        'Para desenvolver capacidade de planejar passos sistemáticos para resolver problemas.',
+        'Para memorizar comandos de uma linguagem.',
+        'Para substituir pensamento crítico.'], a:1},
+
+      {q: '3. O que é "abstração" em pensamento computacional?', opts:[
+        'Remover detalhes irrelevantes para focar nas informações essenciais.',
+        'Fazer um projeto gráfico mais bonito.',
+        'Criar subrotinas sem documentação.',
+        'Transformar código em gambiarras.'], a:0},
+
+      {q: '4. "Padrões" (pattern recognition) ajudam o estudante a:', opts:[
+        'Reconhecer similaridades que permitem reutilizar soluções.',
+        'Evitar matemática no currículo.',
+        'Substituir leitura por programação.',
+        'Ensinar apenas computação teórica.'], a:0},
+
+      {q: '5. Qual estratégia pedagógica integra melhor pensamento computacional ao ensino de História?', opts:[
+        'Fazer os alunos decorarem datas importantes.',
+        'Usar linhas do tempo digitais, modelagem de eventos e simulações por etapas.',
+        'Remover tecnologia do ensino de História.',
+        'Pedir redações sem relação com dados.'], a:1},
+
+      {q: '6. Ao avaliar atividades de pensamento computacional, o mais justo é:', opts:[
+        'Medir apenas velocidade de execução.',
+        'Valer criatividade na solução, clareza do processo e a eficácia final.',
+        'Punir qualquer erro sintático.',
+        'Dar nota só por presença.'], a:1},
+
+      {q: '7. Qual recurso NÃO é necessário para uma atividade básica de pensamento computacional?', opts:[
+        'Um problema bem definido.',
+        'Ambiente de programação sofisticado e caro.',
+        'Tempo para testes e iteração.',
+        'Critérios de avaliação claros.'], a:1},
+
+      {q: '8. Em termos de currículo, "computational thinking across disciplines" significa:', opts:[
+        'Reservar computação apenas como disciplina isolada.',
+        'Integrar estratégias do pensamento computacional em várias disciplinas (matemática, arte, ciências, história).',
+        'Eliminar humanidades em favor de tecnologia.',
+        'Ensinar apenas hardware nas aulas.'], a:1},
+
+      {q: '9. Qual é o papel da depuração (debugging) numa sequência curricular?', opts:[
+        'Punir alunos que errem.',
+        'Ensinar iteração, reflexão sobre erro e melhoria contínua.',
+        'Ocultar erros para não perder nota.',
+        'Exigir soluções perfeitas à primeira tentativa.'], a:1},
+
+      {q: '10. Que tipo de avaliação favorece o desenvolvimento de pensamento computacional?', opts:[
+        'Provas exclusivamente de múltipla escolha sem problema aberto.',
+        'Tarefas práticas, portfólios e problemas abertos que evidenciem processo e solução.',
+        'Somente exames de sala com tempo rígido.',
+        'Avaliações que só contemplem teoria sem prática.'], a:1},
+
+      {q: '11. Como você justificaria a inclusão de projetos de programação em turmas que não serão programadoras?', opts:[
+        'Dizendo que é perda de tempo.',
+        'Argumentando que desenvolvem raciocínio lógico, colaboração e resolução de problemas úteis em qualquer área.',
+        'Explicando que serve apenas para mercado de trabalho.',
+        'Enfatizando somente a memorização de sintaxe.'], a:1},
+
+      {q: '12. Qual é um bom indicador de que uma atividade de pensamento computacional foi bem-sucedida?', opts:[
+        'Os alunos repetem a solução exata que você mostrou.',
+        'Os alunos conseguem explicar o processo que seguiram e aplicar a lógica em um problema novo.',
+        'Os alunos terminaram rápido mesmo sem testes.',
+        'Os alunos copiaram respostas uns dos outros.'], a:1},
+
+      {q: '13. Em termos de justiça educativa, como o pensamento computacional deve ser oferecido?', opts:[
+        'Apenas para turmas de elite com recursos.',
+        'Como uma competência transversal acessível a todos os alunos, com adaptações quando necessário.',
+        'Como uma disciplina optativa cara.',
+        'Somente como atividade extracurricular privada.'], a:1},
+
+      {q: '14. Ao escrever um plano de ensino que inclui pensamento computacional, o mais importante é:', opts:[
+        'Inserir muitos termos técnicos sem exemplo.',
+        'Definir objetivos claros, atividades práticas, critérios de avaliação e vínculo com competências da disciplina.',
+        'Colocar apenas leitura teórica sem prática.',
+        'Remeter todo conteúdo para autoestudo sem mediação.'], a:1},
+
+      {q: '15. Qual ferramenta pedagógica facilita a introdução de algoritmos sem programação complexa?', opts:[
+        'Linguagens de programação de baixo nível apenas.',
+        'Ambientes visuais de blocos (p.ex. Scratch) e simulações por passo a passo.',
+        'Apenas papel e lápis sem modelagem.',
+        'Planilhas como única solução sem atividades guiadas.'], a:1}
+    ];
+
+    // monta o quiz no DOM
+    const quiz = document.getElementById('quiz');
+    questions.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'q';
+      const qtitle = document.createElement('h3');
+      qtitle.textContent = (idx+1) + '. ' + item.q;
+      div.appendChild(qtitle);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'options';
+      item.opts.forEach((opt, i) => {
+        const id = 'q' + idx + '_opt' + i;
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.innerHTML = "<input type='radio' name='q"+idx+"' id='"+id+"' value='"+i+"'> <strong>" + String.fromCharCode(65+i) + "</strong>. " + opt;
+        optsDiv.appendChild(label);
+      });
+
+      div.appendChild(optsDiv);
+      quiz.appendChild(div);
+    });
+
+    // lógica de correção e feedback
+    function grade() {
+      let correct = 0;
+      questions.forEach((item, idx) => {
+        const chosen = document.querySelector("input[name='q"+idx+"']:checked");
+        if (chosen && parseInt(chosen.value,10) === item.a) correct++;
+      });
+
+      const scoreEl = document.getElementById('score');
+      const feedbackEl = document.getElementById('feedback');
+      const resultBox = document.getElementById('result');
+      resultBox.style.display = 'block';
+      scoreEl.textContent = 'Acertos: ' + correct + ' / ' + questions.length;
+
+      // mensagens estilo: conselheiro sábio (tom polímata, leve Hannibal/Jung)
+      let message = '';
+      if (correct === 15) {
+        message = 'Excelência rara — dominas não apenas conceitos, mas também a aplicação. Implementa essas ideias: elabore 3 projetos interdisciplinares e sistematize uma oficina de formação para colegas.';
+      } else if (correct >= 12) {
+        message = 'Muito bom. Tens solidez conceitual. Próximo passo: conduzir uma pequena sequência didática (2–3 aulas) que integre decomposição, abstração e algoritmo.';
+      } else if (correct >= 9) {
+        message = 'Belo progresso. Dominas princípios essenciais; trabalhe na avaliação e no desenho de atividades práticas. Sugestão: crie um portfólio com 2 atividades implementadas e analisadas.';
+      } else if (correct >= 6) {
+        message = 'Ponto de partida. Reforce compreensão de abstração e avaliação por processo. Prática recomendada: planeje 1 atividade semanal simples durante um mês e registre observações.';
+      } else {
+        message = 'É hora de consolidar os fundamentos. Comece por revisar decomposição, abstração e depuração com exemplos concretos (atividades de 20 minutos). Foque em aplicar, não só em memorizar.';
+      }
+
+      // sugestão de ações práticas curtas
+      let actions = '\n\nAções rápidas sugeridas:\n- Escreva 1 objetivo de aula que use decomposição.\n- Construa um roteiro de 30 minutos com uma atividade de blocos (ex: Scratch).\n- Faça um mini-relatório (1 página) refletindo sobre o que funcionou.';
+
+      feedbackEl.textContent = message + actions;
+
+      // rolagem suave para resultado
+      resultBox.scrollIntoView({behavior: 'smooth'});
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', grade);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.querySelectorAll("input[type='radio']").forEach(r => r.checked = false);
+      document.getElementById('result').style.display = 'none';
+    });
+  </script>
+</body>
+</html>
